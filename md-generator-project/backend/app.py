@@ -8,6 +8,61 @@ app = Flask(__name__)
 CORS(app)
 
 GENERATED_FILES_DIR = '../generated_files'
+TEMPLATES_DIR = '../templates'
+
+@app.route('/api/templates', methods=['GET'])
+def get_templates():
+    try:
+        templates = []
+        templates_path = os.path.join(os.path.dirname(__file__), TEMPLATES_DIR)
+        
+        if os.path.exists(templates_path):
+            for filename in os.listdir(templates_path):
+                if filename.endswith('.md'):
+                    templates.append({
+                        'id': filename.replace('.md', ''),
+                        'name': filename.replace('.md', '').replace('-', ' ').title(),
+                        'filename': filename
+                    })
+        
+        return jsonify({
+            'success': True,
+            'templates': templates
+        })
+    
+    except Exception as e:
+        return jsonify({
+            'success': False,
+            'error': str(e)
+        }), 500
+
+@app.route('/api/templates/<template_id>', methods=['GET'])
+def get_template(template_id):
+    try:
+        templates_path = os.path.join(os.path.dirname(__file__), TEMPLATES_DIR)
+        template_file = f"{template_id}.md"
+        filepath = os.path.join(templates_path, template_file)
+        
+        if not os.path.exists(filepath):
+            return jsonify({
+                'success': False,
+                'error': 'Template not found'
+            }), 404
+        
+        with open(filepath, 'r', encoding='utf-8') as f:
+            content = f.read()
+        
+        return jsonify({
+            'success': True,
+            'content': content,
+            'template_id': template_id
+        })
+    
+    except Exception as e:
+        return jsonify({
+            'success': False,
+            'error': str(e)
+        }), 500
 
 @app.route('/api/generate', methods=['POST'])
 def generate_markdown():

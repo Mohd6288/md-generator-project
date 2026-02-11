@@ -11,8 +11,59 @@ const elements = {
     filenameInput: document.getElementById('filename'),
     tabBtns: document.querySelectorAll('.tab-btn'),
     editTab: document.getElementById('editTab'),
-    previewTab: document.getElementById('previewTab')
+    previewTab: document.getElementById('previewTab'),
+    templateSelect: document.getElementById('templateSelect')
 };
+
+// Load available templates on page load
+async function loadTemplates() {
+    try {
+        const response = await fetch(`${API_URL}/templates`);
+        const data = await response.json();
+        
+        if (data.success && data.templates.length > 0) {
+            data.templates.forEach(template => {
+                const option = document.createElement('option');
+                option.value = template.id;
+                option.textContent = template.name;
+                elements.templateSelect.appendChild(option);
+            });
+        }
+    } catch (error) {
+        console.error('Failed to load templates:', error);
+    }
+}
+
+// Handle template selection
+elements.templateSelect.addEventListener('change', async (e) => {
+    const templateId = e.target.value;
+    
+    if (!templateId) {
+        return;
+    }
+    
+    try {
+        const response = await fetch(`${API_URL}/templates/${templateId}`);
+        const data = await response.json();
+        
+        if (data.success) {
+            elements.markdownEditor.value = data.content;
+            updatePreview();
+            elements.previewSection.style.display = 'block';
+            elements.previewSection.scrollIntoView({ behavior: 'smooth' });
+            
+            // Set filename based on template
+            elements.filenameInput.value = `${templateId}.md`;
+        } else {
+            alert('Error loading template: ' + data.error);
+        }
+    } catch (error) {
+        alert('Failed to load template: ' + error.message);
+    }
+});
+
+// Initialize templates on load
+loadTemplates();
 
 // Generate markdown
 elements.generateBtn.addEventListener('click', async () => {

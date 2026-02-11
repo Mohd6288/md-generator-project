@@ -5,6 +5,7 @@ A user-friendly web application that generates structured markdown files using A
 ## Features
 
 - 🤖 AI-powered markdown generation using Ollama
+- 📝 Template library with ready-to-use markdown documents
 - ✏️ Live markdown editor with preview
 - 👁️ Real-time preview of generated markdown
 - 💾 Direct download of generated files
@@ -105,6 +106,14 @@ http://localhost:8000
 
 ## Usage
 
+### Option 1: Load a Template
+1. **Select Template**: Choose from available templates in the dropdown menu (e.g., "Vercel Web Analytics")
+2. **Review & Edit**: 
+   - Use the "Edit" tab to modify the template content
+   - Use the "Preview" tab to see how it will look rendered
+3. **Download**: Enter a filename and click "Download Markdown"
+
+### Option 2: Generate with AI
 1. **Enter a Topic**: Type the main topic or title for your markdown document
 2. **Add Context** (optional): Provide additional details or requirements
 3. **Generate**: Click "Generate Markdown" and wait for the AI to create your document
@@ -122,6 +131,35 @@ http://localhost:8000
 - "Tutorial: Getting Started with Docker"
 
 ## API Endpoints
+
+### GET /api/templates
+Returns list of available markdown templates
+
+**Response:**
+```json
+{
+  "success": true,
+  "templates": [
+    {
+      "id": "vercel-web-analytics",
+      "name": "Vercel Web Analytics",
+      "filename": "vercel-web-analytics.md"
+    }
+  ]
+}
+```
+
+### GET /api/templates/:template_id
+Returns content of a specific template
+
+**Response:**
+```json
+{
+  "success": true,
+  "content": "# Template content...",
+  "template_id": "vercel-web-analytics"
+}
+```
 
 ### POST /api/generate
 Generates markdown content using Ollama
@@ -196,13 +234,15 @@ Modify `frontend/style.css` to change colors, fonts, and layout.
 ## Future Enhancements
 
 - [ ] Multiple AI model selection
-- [ ] Template library (README, API docs, tutorials, etc.)
+- [x] Template library (README, API docs, tutorials, etc.)
 - [ ] Generation history
 - [ ] Dark mode
 - [ ] Export to PDF
 - [ ] Batch generation
 - [ ] User authentication
 - [ ] Cloud storage integration
+- [ ] Template categories and search
+- [ ] User-contributed templates
 
 ## License
 
