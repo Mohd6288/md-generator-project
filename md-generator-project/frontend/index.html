@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Markdown Generator</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🤖 AI Markdown Generator</h1>
+            <p>Generate structured markdown files using AI</p>
+        </header>
+
+        <div class="input-section">
+            <div class="form-group">
+                <label for="topic">Topic/Title:</label>
+                <input type="text" id="topic" placeholder="e.g., Python Best Practices Guide">
+            </div>
+
+            <div class="form-group">
+                <label for="context">Additional Context:</label>
+                <textarea id="context" rows="4" placeholder="Provide any specific details, requirements, or context..."></textarea>
+            </div>
+
+            <button id="generateBtn" class="btn btn-primary">
+                <span class="btn-text">Generate Markdown</span>
+                <span class="spinner" style="display: none;">⏳</span>
+            </button>
+        </div>
+
+        <div id="previewSection" class="preview-section" style="display: none;">
+            <div class="section-header">
+                <h2>Preview & Edit</h2>
+                <div class="preview-tabs">
+                    <button class="tab-btn active" data-tab="edit">Edit</button>
+                    <button class="tab-btn" data-tab="preview">Preview</button>
+                </div>
+            </div>
+
+            <div id="editTab" class="tab-content active">
+                <textarea id="markdownEditor" rows="20"></textarea>
+            </div>
+
+            <div id="previewTab" class="tab-content" style="display: none;">
+                <div id="markdownPreview" class="markdown-preview"></div>
+            </div>
+
+            <div class="download-section">
+                <input type="text" id="filename" placeholder="filename.md" value="document.md">
+                <button id="downloadBtn" class="btn btn-success">Download Markdown</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+    <script src="script.js"></script>
+</body>
+</html>

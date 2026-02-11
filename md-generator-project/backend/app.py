@@ -1,0 +1,85 @@
+from flask import Flask, request, jsonify, send_file
+from flask_cors import CORS
+import ollama
+import os
+from datetime import datetime
+
+app = Flask(__name__)
+CORS(app)
+
+GENERATED_FILES_DIR = '../generated_files'
+
+@app.route('/api/generate', methods=['POST'])
+def generate_markdown():
+    try:
+        data = request.json
+        prompt = data.get('prompt', '')
+        context = data.get('context', '')
+        
+        # Construct the full prompt for Ollama
+        full_prompt = f"""Generate a well-structured markdown document based on the following:
+
+Topic/Title: {prompt}
+Additional Context: {context}
+
+Please create a comprehensive markdown document with:
+- Clear heading hierarchy
+- Bullet points where appropriate
+- Code blocks if relevant
+- Well-organized sections
+
+Make it suitable for AI consumption and human readability."""
+
+        # Call Ollama
+        response = ollama.chat(
+            model='gpt-oss:20b',
+            messages=[{
+                'role': 'user',
+                'content': full_prompt
+            }]
+        )
+        
+        markdown_content = response['message']['content']
+        
+        return jsonify({
+            'success': True,
+            'markdown': markdown_content
+        })
+    
+    except Exception as e:
+        return jsonify({
+            'success': False,
+            'error': str(e)
+        }), 500
+
+@app.route('/api/save', methods=['POST'])
+def save_markdown():
+    try:
+        data = request.json
+        markdown_content = data.get('content', '')
+        filename = data.get('filename', f'document_{datetime.now().strftime("%Y%m%d_%H%M%S")}.md')
+        
+        # Ensure filename ends with .md
+        if not filename.endswith('.md'):
+            filename += '.md'
+        
+        filepath = os.path.join(GENERATED_FILES_DIR, filename)
+        
+        with open(filepath, 'w', encoding='utf-8') as f:
+            f.write(markdown_content)
+        
+        return jsonify({
+            'success': True,
+            'filename': filename,
+            'filepath': filepath
+        })
+    
+    except Exception as e:
+        return jsonify({
+            'success': False,
+            'error': str(e)
+        }), 500
+
+if __name__ == '__main__':
+    os.makedirs(GENERATED_FILES_DIR, exist_ok=True)
+    app.run(debug=True, port=5000)
